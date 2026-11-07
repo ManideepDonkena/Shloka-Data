@@ -103,6 +103,16 @@ function showFb(r,msg){const b=$('#fb');b.hidden=false;const T=$('#fbTxt');T.inn
   if(r.heardOnly){b.className='fb ok';$('#fbScore').textContent='✓';line('Heard you · Pace '+r.ps,'fbl');line(paceTip(r.pace));line('Word check is offline right now, so no score.');return}
   b.className='fb '+(r.score>=75?'good':r.score>=50?'ok':'low');$('#fbScore').textContent=r.score;
   line(`${r.clear} of ${r.words.length} words clear · Pace ${r.ps}`,'fbl');
+  if(r.words&&r.words.length){
+    const wrow=document.createElement('div');wrow.className='fb-words';
+    r.words.forEach(w=>{
+      const s=document.createElement('span');
+      s.className='fb-w fb-'+(w.verdict==='good'?'good':w.verdict==='check'?'check':'miss');
+      s.innerHTML=`<i class="dot"></i>${w.token}`;
+      wrow.append(s);
+    });
+    T.append(wrow);
+  }
   const miss=r.words.filter(w=>w.verdict==='missed').map(w=>w.token),chk=r.words.filter(w=>w.verdict==='check').map(w=>w.token);
   if(miss.length)line('Not heard clearly: '+miss.slice(0,4).join(', '));
   if(chk.length)line('Check: '+chk.slice(0,4).join(', '));
