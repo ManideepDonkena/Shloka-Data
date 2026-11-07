@@ -25,16 +25,15 @@ select{padding:8px 10px;border-radius:12px;border:1px solid var(--line);backgrou
 .meta .ref{font:600 1.15rem "Noto Serif",Georgia,serif}.meta small{display:block;font:400 .86rem "DM Sans";color:var(--muted)}
 .chip{border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:4px 11px;font-size:.85rem}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#183b45;font-weight:600}
-.block{background:var(--card);border:2px solid transparent;border-radius:18px;padding:10px 8px;box-shadow:var(--shadow)}
-.half+.half{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 10px;box-shadow:var(--shadow)}
+.half+.half{margin-top:14px;padding-top:0;border-top:none}
 .half{border-radius:14px;border:2px solid transparent;padding:0}
-.line{display:flex;align-items:flex-start;gap:8px;border-radius:12px;padding:6px 4px;border:2px solid transparent}
-.num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--cream);color:var(--muted);font:600 .72rem "DM Sans";display:grid;place-items:center;margin-top:4px}
-.ws{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:6px 8px;flex:1;min-width:0}
-.iw{display:inline-flex;flex-direction:column;align-items:center;text-align:center;padding:4px 7px;border-radius:10px;cursor:pointer;border:1.5px solid transparent;flex:0 0 auto;max-width:100%;transition:background .15s ease,border-color .15s ease}
-.iw .d{font:700 1.35rem/1.35 "Noto Serif Devanagari",Georgia,serif;white-space:nowrap;word-break:keep-all}
-.iw .w{font:italic 600 .96rem/1.3 "Noto Serif",Georgia,serif;opacity:.92;white-space:nowrap;word-break:keep-all}
-.iw .m{font:italic 400 .8rem/1.25 "Noto Serif",Georgia,serif;color:var(--muted);max-width:140px;text-wrap:balance}
+.line{display:flex;justify-content:center;align-items:center;border-radius:12px;padding:4px 2px;border:2px solid transparent}
+.ws{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;flex:1;min-width:0}
+.iw{display:inline-flex;flex-direction:column;align-items:center;text-align:center;padding:5px 8px;border-radius:10px;cursor:pointer;border:1.5px solid transparent;flex:0 0 auto;max-width:100%;transition:background .15s ease,border-color .15s ease}
+.iw .d{font:700 1.4rem/1.35 "Noto Serif Devanagari",Georgia,serif;white-space:nowrap;word-break:keep-all;text-align:center}
+.iw .w{font:italic 600 .98rem/1.3 "Noto Serif",Georgia,serif;opacity:.92;white-space:nowrap;word-break:keep-all;text-align:center;margin-top:2px}
+.iw .m{font:italic 400 .82rem/1.25 "Noto Serif",Georgia,serif;color:var(--muted);max-width:150px;text-wrap:balance;text-align:center;margin-top:3px}
 .iw.now{background:color-mix(in srgb,var(--gold) 48%,transparent);border-color:var(--gold)}
 .iw.sus{box-shadow:inset 0 -2px 0 var(--warn)}
 .sel-g{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:var(--gold)!important}
@@ -231,7 +230,7 @@ TIERS.forEach(([k,n])=>{const b=document.createElement('button');b.dataset.t=k;b
 /* ---------- data: verses grouped by chapter ---------- */
 /* The 'tts' verses live in the server database: fetch only a small list first and each verse when it is opened.
    Falls back to the bundled/static JSON when the server (or the database) is not available, and always inside the Android app. */
-const API_BASE=window.SHLOKA_API!==undefined?window.SHLOKA_API:((window.Capacitor&&location.hostname==='localhost')?'https://shloka-learn.onrender.com/':'');
+const API_BASE=window.SHLOKA_API!==undefined?window.SHLOKA_API:((window.Capacitor&&location.hostname==='localhost')?'https://shloka.adhyay.app/':'');
 const inApp=!!window.Capacitor;
 /* Network with a timeout. In the Android app the downloaded verses and chant audio are also kept in Cache Storage, so what
    you have opened once works offline (the APK itself carries no verses or audio). */
@@ -342,9 +341,9 @@ function draw(){if(!V)return;const keep=$('#scroll').scrollTop;
   for(let h=0;h*2<L.length;h++){const half=document.createElement('div');half.className='half';
     const hl=L.slice(h*2,h*2+2),hw=hl.flatMap(words);if(!hw.length)continue;
     mk.hemi.push({el:half,span:spanOf(hw)});
-    hl.forEach((l,k)=>{const lw=words(l);if(!lw.length)return;const li=h*2+k,row=document.createElement('div');row.className='line';
-      row.innerHTML='<span class="num"></span><div class="ws"></div>';row.firstChild.textContent=li+1;
-      const pi=mk.pada.length;mk.pada.push({el:row,span:spanOf(lw)});const ws=row.lastChild,hi=mk.hemi.length-1;
+    hl.forEach((l,k)=>{const lw=words(l);if(!lw.length)return;const row=document.createElement('div');row.className='line';
+      row.innerHTML='<div class="ws"></div>';
+      const pi=mk.pada.length;mk.pada.push({el:row,span:spanOf(lw)});const ws=row.firstChild,hi=mk.hemi.length-1;
       lw.forEach(w=>{const e=document.createElement('div');e.className='iw'+(w.suspect?' sus':'');
         e.innerHTML='<span class="d hide-able"></span><span class="w hide-able"></span><span class="m"></span><span class="s"></span>';
         const [dv,wd,m,sp]=e.children;sp.textContent=ssh?splitOf(w):'';sp.hidden=!sp.textContent;dv.textContent=toDeva(w.token);wd.textContent=w.token;m.textContent=w.meaning||'';

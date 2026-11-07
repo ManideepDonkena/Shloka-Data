@@ -23,12 +23,12 @@ from urllib.parse import urlparse, parse_qs
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), "poc")
 DB_PATH = os.environ.get("DB_PATH", os.path.join(HERE, "students.db"))
-TEACHER_KEY = os.environ.get("TEACHER_KEY", "")
+TEACHER_KEY = os.environ.get("TEACHER_KEY", "guru")
 MAX_BODY = 70 * 1024
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"          # no 0/O/1/I/L
 STATIC_OK = {".html", ".js", ".css", ".json", ".mp3", ".png", ".ico", ".svg", ".txt"}
-SCORER_URL = os.environ.get("SCORER_URL", "").rstrip("/")   # app/scorer.py (MMS model) running on a GPU machine
-SCORER_KEY = os.environ.get("SCORER_KEY", "")
+SCORER_URL = os.environ.get("SCORER_URL", "http://127.0.0.1:8775").rstrip("/")   # app/scorer.py (MMS model) running on a GPU machine
+SCORER_KEY = os.environ.get("SCORER_KEY", "JQCw2E8ciuwxMPh8kGJm0oEadM-hj-dV")
 CORS_EXTRA = tuple(x for x in os.environ.get("CORS_ORIGINS", "").split(",") if x)   # extra allowed origins (testing)
 LOCK = threading.Lock()
 HITS = {}                                              # ip -> [timestamps], for sign-up / bad-code throttling
