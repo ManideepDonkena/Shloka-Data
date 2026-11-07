@@ -486,11 +486,50 @@ class H(SimpleHTTPRequestHandler):
                                 "last_attempt": r["last"], "learned": sum(1 for v in m.values() if v.get("done")), "marked": sum(1 for v in m.values() if v.get("star"))})
                 return self.send_json({"students": out, "storage": "d1" if USE_D1 else "sqlite"})
 
+            if p == "/api/teacher/missed" and method == "GET":
+                if not TEACHER_KEY or not hmac.compare_digest(self.headers.get("X-Teacher-Key", ""), TEACHER_KEY):
+                    return self.send_json({"error": "wrong teacher key"}, 403)
+                rows = q("SELECT verse, detail FROM attempts ORDER BY ts DESC LIMIT 500")
+                counts = {}
+                for r in rows:
+                    try:
+                        d = json.loads(r["detail"] or "{}")
+                        for w in d.get("w", []):
+                            token, lp, verdict = w[0], w[1], w[2]
+                            if verdict in ("missed", "check"):
+                                k = f"{r['verse']}:{token}"
+                                if k not in counts:
+                                    counts[k] = {"verse": r["verse"], "token": token, "verdict": verdict, "count": 1}
+                                else:
+                                    counts[k]["count"] += 1
+                    except Exception:
+                        pass
+                top = sorted(counts.values(), key=lambda x: -x["count"])[:40]
+                return self.send_json({"top_missed": top})
+
             if not p.startswith("/api/me") and p != "/api/attempts":
                 return self.send_json({"error": "not found"}, 404)
             s = self.student()
             if not s:
                 return self.send_json({"error": "sign in"}, 401)
+
+            if p == "/api/me/missed" and method == "GET":
+                rows = q("SELECT verse, detail, ts FROM attempts WHERE student_id=? ORDER BY ts DESC LIMIT 100", (s["id"],))
+                counts = {}
+                for r in rows:
+                    try:
+                        d = json.loads(r["detail"] or "{}")
+                        for w in d.get("w", []):
+                            token, lp, verdict = w[0], w[1], w[2]
+                            if verdict in ("missed", "check"):
+                                k = f"{r['verse']}:{token}"
+                                if k not in counts:
+                                    counts[k] = {"verse": r["verse"], "token": token, "verdict": verdict, "count": 1, "last": r["ts"]}
+                                else:
+                                    counts[k]["count"] += 1
+                    except Exception:
+                        pass
+                return self.send_json({"missed": list(counts.values())})
 
             if p == "/api/me" and method == "GET":
                 pr = q("""SELECT verse, COUNT(*) n, MAX(score) best, CAST(ROUND(AVG(score)) AS INT) avg, MAX(ts) last

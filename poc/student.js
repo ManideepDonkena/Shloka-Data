@@ -85,7 +85,28 @@ async function analyse(u,clip){clearFb();
   touchDay();
   if(!m||!m.ok){SFX.play('chime');showFb({heardOnly:true,pace,ps});return}
   if(!m.heard){SFX.play('soft');showFb(null,'I could not make out the words of this part. Listen once more, then chant it clearly.');return}
-  m.words.forEach((w,i)=>{if(ws[i])ws[i].e.dataset.fb=w.verdict==='good'?'good':w.verdict==='check'?'check':'miss'});
+  const tw = typeof getTrickyWords === 'function' ? getTrickyWords() : {};
+  m.words.forEach((w,i)=>{
+    const matched = ws[i];
+    if(matched){
+      matched.e.dataset.fb=w.verdict==='good'?'good':w.verdict==='check'?'check':'miss';
+      const key = V.id + ':' + w.token;
+      if(w.verdict === 'missed' || w.verdict === 'check'){
+        tw[key] = {
+          verse: V.id,
+          token: w.token,
+          deva: typeof toDeva === 'function' ? toDeva(w.token) : w.token,
+          meaning: (matched.w && matched.w.meaning) || '',
+          verdict: w.verdict,
+          count: ((tw[key] && tw[key].count) || 0) + 1,
+          ts: Date.now()
+        };
+      } else if(w.verdict === 'good' && tw[key]){
+        delete tw[key];
+      }
+    }
+  });
+  if(typeof saveTrickyWords === 'function') saveTrickyWords(tw);
   const res={score:m.score,words:m.words,pace,ps,clear:m.words.filter(w=>w.verdict==='good').length};
   const prev=bestOf(V.id),sn=starsFor(res.score);
   showFb(res);
@@ -94,6 +115,7 @@ async function analyse(u,clip){clearFb();
     if(starsFor(res.score)>starsFor(prev))setTimeout(()=>SFX.play('star',sn),600)}
   SFX.play(res.score>=75?'good':res.score>=50?'chime':'soft');SFX.buzz(res.score>=75?[25,40,25]:20);
   $('#vstars').textContent=starText(V.id);
+  if(typeof paintBestScore==='function')paintBestScore();
   if(lsGet('shlokaCode',''))api('POST','api/attempts',{verse:V.id,unit:tier,idx:SELI,score:res.score,sound:Math.round(100*res.clear/Math.max(1,m.words.length)),pace:ps,ratio:+pace.toFixed(2),
       detail:{w:m.words.map(w=>[w.token,w.lp,w.verdict])}}).then(()=>pull()).catch(()=>{})}
 function showFb(r,msg){const b=$('#fb');b.hidden=false;const T=$('#fbTxt');T.innerHTML='';
